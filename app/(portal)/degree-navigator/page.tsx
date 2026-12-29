@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Info } from "lucide-react";
 import { Tabs } from "@/app/components/ui/tabs";
 
 export default function DegreeNavigatorPage() {
@@ -19,6 +20,11 @@ export default function DegreeNavigatorPage() {
           </p>
         </div>
       </div>
+
+      <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950">
+        <Info aria-hidden="true" className="h-5 w-5 shrink-0" />
+        <span>Degree Navigator is not fully updated yet.</span>
+      </p>
 
       <div className="card">
         <h2 className="text-xl font-semibold mb-4">My Programs of Study</h2>
