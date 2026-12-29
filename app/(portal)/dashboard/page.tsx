@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { UserRound } from "lucide-react";
 import { useFetch } from "@/lib/useFetch";
 import { usePortalStore } from "@/lib/store";
@@ -33,13 +33,6 @@ type AidData = {
   year: string;
 };
 
-type MoneyData = {
-  accountBalance: number;
-  paymentDue: number;
-  billableCredits: number;
-  transactions: Array<{ id: string; date: string; description: string; amount: number }>;
-};
-
 type DegreeData = {
   major: string;
   school: string;
@@ -47,6 +40,8 @@ type DegreeData = {
   gpaCumulative: number;
   credits: number;
 };
+
+const termBillTerm = "Spring 2027";
 
 export default function DashboardPage() {
   const { push } = useToast();
@@ -57,7 +52,6 @@ export default function DashboardPage() {
   const { data: coursesData } = useFetch<CourseData>("/api/courses", store.demoData);
   const { data: gradesData } = useFetch<GradeItem[]>("/api/grades", store.demoData);
   const { data: aidData } = useFetch<AidData>("/api/financial-aid", store.demoData);
-  const { data: moneyData } = useFetch<MoneyData>("/api/money", store.demoData);
   const { data: degreeData } = useFetch<DegreeData>("/api/degree", store.demoData);
 
   const [notifTab, setNotifTab] = useState("Active");
@@ -66,7 +60,7 @@ export default function DashboardPage() {
   const [scheduleTerm, setScheduleTerm] = useState("Spring 2026");
   const [gradesTerm, setGradesTerm] = useState("Spring 2026");
   const [aidTab, setAidTab] = useState("Award");
-  const [termBillTab, setTermBillTab] = useState<"Fall 2026" | "Summer 2026">("Fall 2026");
+  const termBillDialog = useRef<HTMLDialogElement>(null);
   const gradeTermOptions = ["Spring 2026", "Fall 2025", "Spring 2025", "Fall 2024", "Spring 2024", "Fall 2023"];
 
   const [modal, setModal] = useState<string | null>(null);
@@ -87,11 +81,6 @@ export default function DashboardPage() {
   const grades = useMemo(() => (store.demoData ? (gradesData ?? []).filter((g) => g.term === gradesTerm) : []), [store.demoData, gradesData, gradesTerm]);
   const allGrades = useMemo(() => (store.demoData ? gradesData ?? [] : []), [store.demoData, gradesData]);
   const schedules = useMemo(() => (store.demoData ? (coursesData?.schedules ?? []).filter((s) => s.term === scheduleTerm) : []), [store.demoData, coursesData, scheduleTerm]);
-
-  const termBillBalances = {
-    "Fall 2026": 8942.68,
-    "Summer 2026": 0
-  } as const;
 
   const exportCsv = (filename: string, headers: string[], rows: string[][]) => {
     const csv = [headers, ...rows].map((r) => r.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(",")).join("\n");
@@ -158,39 +147,35 @@ export default function DashboardPage() {
 
         <article className="card">
           <h2 className="card-title">My Term Bill</h2>
-          {store.demoData && moneyData ? (
+          {store.demoData ? (
             <>
-              <div className="mb-3 grid grid-cols-2 gap-2">
-                {(["Fall 2026", "Summer 2026"] as const).map((term) => (
-                  <button
-                    key={term}
-                    type="button"
-                    onClick={() => setTermBillTab(term)}
-                    className={`rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${
-                      termBillTab === term
-                        ? "border-rutgers bg-white text-rutgers"
-                        : "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
-                    }`}
-                  >
-                    {term}
-                  </button>
-                ))}
-              </div>
+              <p className="mb-3 w-fit rounded-lg border border-rutgers px-3 py-2 text-sm font-semibold text-rutgers">
+                {termBillTerm}
+              </p>
               <div className="mb-4 rounded-xl bg-slate-800 p-4">
                 <p className="text-sm text-slate-400">Current Balance</p>
                 <p className="text-3xl font-bold text-rutgers">
-                  {store.hideMoney
-                    ? "$****.**"
-                    : `$${termBillBalances[termBillTab].toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                      })}`}
+                  {store.hideMoney ? "$****.**" : "$0.00"}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">Due: {termBillTab} Term</p>
+                <p className="mt-1 text-xs text-slate-400">Due: {termBillTerm}</p>
               </div>
-              <Button variant="outline" className="w-full" onClick={() => navigateTo("/term-bill")}>
+              <Button variant="outline" className="w-full" onClick={() => termBillDialog.current?.showModal()}>
                 View Full Term Bill
               </Button>
+              <dialog
+                ref={termBillDialog}
+                aria-labelledby="term-bill-notice-title"
+                aria-describedby="term-bill-notice-description"
+                className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-white p-5 text-slate-900 shadow-lg backdrop:bg-black/45"
+              >
+                <h3 id="term-bill-notice-title" className="text-xl font-semibold">Full term bill</h3>
+                <p id="term-bill-notice-description" className="mt-2 text-sm text-slate-600">
+                  The full term bill for {termBillTerm} will be available after January 21, 2027.
+                </p>
+                <form method="dialog" className="mt-4 flex justify-end">
+                  <Button type="submit" variant="outline">Close</Button>
+                </form>
+              </dialog>
             </>
           ) : (
             <p className="text-slate-500">No term bill data available.</p>

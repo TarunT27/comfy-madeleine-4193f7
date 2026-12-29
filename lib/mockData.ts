@@ -63,8 +63,8 @@ export const grades: GradeItem[] = [
 ];
 
 export const money: MoneyState = {
-  accountBalance: 2316.99,
-  paymentDue: 2316.99,
+  accountBalance: 0,
+  paymentDue: 0,
   billableCredits: 15,
   transactions: [
     { id: "t1", date: "2026-01-12", description: "Tuition payment", amount: -1200 },

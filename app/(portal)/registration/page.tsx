@@ -3,19 +3,19 @@
 import { useState, useMemo } from "react";
 import { Tabs } from "@/app/components/ui/tabs";
 import { Button } from "@/app/components/ui/button";
-import { Select } from "@/app/components/ui/select";
 import { useToast } from "@/app/components/ui/toast";
 import { useFetch } from "@/lib/useFetch";
 import { usePortalStore } from "@/lib/store";
 
+const term = "Spring 2027";
+
 export default function RegistrationPage() {
   const { demoData } = usePortalStore();
   const [tab, setTab] = useState("My Classes");
-  const [term, setTerm] = useState("Fall 2027");
   const { push } = useToast();
   const { data } = useFetch<{ schedules: any[] }>("/api/courses", demoData);
 
-  const myClasses = useMemo(() => (data?.schedules ?? []).filter((s) => s.term === term), [data, term]);
+  const myClasses = useMemo(() => (data?.schedules ?? []).filter((s) => s.term === term), [data]);
 
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   const hours = ["8 am", "9 am", "10 am", "11 am", "12 pm", "1 pm", "2 pm", "3 pm", "4 pm", "5 pm"];
@@ -61,14 +61,13 @@ export default function RegistrationPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <h1 className="text-3xl font-bold">My Registration for {term}</h1>
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-slate-500">Term:</span>
-          <select 
+          <label htmlFor="registration-term" className="text-sm font-medium text-slate-500">Term:</label>
+          <select
+            id="registration-term"
             className="border rounded-md px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rutgers/20"
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
+            defaultValue={term}
           >
-            <option value="Summer 2027">Summer 2027</option>
-            <option value="Fall 2027">Fall 2027</option>
+            <option value={term}>{term}</option>
           </select>
         </div>
       </div>
