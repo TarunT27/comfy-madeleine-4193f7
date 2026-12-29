@@ -103,7 +103,9 @@ export default function RegistrationPage() {
                 </tbody>
               </table>
             ) : (
-              <p className="text-slate-600">No classes registered yet for the selected term.</p>
+              <p className="text-slate-600">
+                You have already registered for all your courses. Your registered courses will appear after January 20, 2027.
+              </p>
             )}
           </div>
 
